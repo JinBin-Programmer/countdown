@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>陪靖尹等新年</title>
+<meta name="claude:search" content="A romantic New Year countdown page in Chinese, addressed to 靖尹. It counts down to midnight on 1 January 2027; tapping the sky releases wish lanterns, and at zero fireworks spell 2027 and a short message appears. A wine-red and coral night over the sea with two figures sitting on a pier. Also: new year timer, greeting card, 新年倒数, 跨年.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:wght@500&family=Noto+Serif+SC:wght@400;700&family=ZCOOL+XiaoWei&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#240c1d;color:#fff1e2;font:17px/1.75 "Noto Serif SC","Songti SC",SimSun,serif;overflow:hidden}
+main{position:relative;height:100%;min-height:480px;overflow:hidden;background:linear-gradient(#210a1b 0%,#4a1530 38%,#a63a55 66%,#f39a80 80%);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.scene{position:absolute;bottom:0;left:50%;height:36%;aspect-ratio:3;transform:translateX(-50%);overflow:visible;pointer-events:none}
+.words{position:absolute;inset:0 0 auto;padding:0 20px;text-align:center;pointer-events:none}
+#before{top:11%}
+#after{top:39%}
+h1{margin:0;font:400 clamp(30px,5vw,50px)/1.2 "ZCOOL XiaoWei","Noto Serif SC","Songti SC",serif;text-wrap:balance}
+#before p{margin:10px 0 0}
+#clock,#last{font-variant-numeric:lining-nums}
+#clock{display:flex;justify-content:center;margin-top:min(2vh,16px);font:500 min(20vw,25vh,196px)/1.1 "Bodoni Moda",Didot,Georgia,serif}
+#clock div{display:grid}
+#clock b{font-weight:500;display:flex}
+#clock i{font-style:normal;width:.6em;text-align:center}
+#clock small{font:16px/1.5 "Noto Serif SC","Songti SC",serif}
+#clock u{text-decoration:none;width:.26em;text-align:center;color:#ff9f8a}
+#last{font:500 min(62vw,46vh)/1 "Bodoni Moda",Didot,Georgia,serif}
+#after p{margin:0 auto;line-height:1.65;text-wrap:balance;text-shadow:0 1px 8px #4a1530;animation:rise 1.4s both}
+#after h1{margin-bottom:8px}
+#after p:nth-of-type(1){animation-delay:2s}#after p:nth-of-type(2){animation-delay:4.5s}#after p:nth-of-type(3){animation-delay:7s}#after p:nth-of-type(4){animation-delay:9.5s}#after p:nth-of-type(5){animation-delay:12s}
+#after .sign{width:17em;max-width:100%;text-align:right;color:#ffd9a8;animation-delay:14.5s}
+/* 零点后：两人先开心地跳一下，再靠在一起，他搂住她 */
+#pair{transform-origin:600px 290px}
+#him,#her{transition:transform 2.2s ease-in-out 2.4s}
+#him{transform-origin:566px 180px}#her{transform-origin:636px 200px}
+#arm{opacity:0;stroke-dasharray:150;stroke-dashoffset:150;transition:stroke-dashoffset 1.6s ease-in-out 3s,opacity .2s 3s}
+#hand{opacity:0;transition:opacity .4s 4.4s}
+#tail{transform-origin:547px 198px}
+.heart{opacity:0}
+.done #him{transform:rotate(7deg)}
+.done #her{transform:translate(-5px,3px) rotate(-15deg)}
+.done #arm{opacity:1;stroke-dashoffset:0}.done #hand{opacity:1}
+.done #pair{animation:hop .55s ease-in-out 3,sway 5s ease-in-out 5s infinite}
+.done #tail{animation:flap 1.8s ease-in-out infinite}
+.done #lampglow{animation:pulse 2.4s ease-in-out infinite}
+.done .heart{animation:love 4.8s ease-out infinite}
+@keyframes hop{50%{transform:translateY(-13px)}}
+@keyframes sway{25%{transform:rotate(-1.6deg)}75%{transform:rotate(1.6deg)}}
+@keyframes flap{50%{transform:rotate(13deg)}}
+@keyframes pulse{50%{opacity:.55}}
+@keyframes love{0%{opacity:0;transform:translate(0,0) scale(.3)}20%{opacity:1}100%{opacity:0;transform:translate(var(--x),-120px) scale(1.15)}}
+@media(prefers-reduced-motion:reduce){.scene *{animation:none!important;transition:none!important}}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){#after p{animation:none}}
+#after h1{text-shadow:0 1px 10px #4a1530}
+nav{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:center;gap:12px;padding:0 16px}
+button{min-height:46px;padding:0 20px;border:1px solid #ffb59f;border-radius:23px;background:#2a0d20;color:#fff1e2;font:16px "Noto Serif SC","Songti SC",serif;cursor:pointer}
+#act{background:#ffd9c2;color:#3a1028;border-color:#ffd9c2}
+button:hover{filter:brightness(1.12)}
+button:focus-visible{outline:3px solid #9ff0dc;outline-offset:3px}
+[hidden]{display:none!important}
+@media(max-height:560px){#before{top:4%}#after{top:36%}.scene{height:30%}#after p{font-size:15px;line-height:1.5}}
+</style>
+</head>
+<body>
+<main id="sky">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <svg class="scene" viewBox="0 0 1200 400" role="img" aria-label="两个人并肩坐在海边的木栈桥上，看着夜空">
+    <defs>
+      <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#d86670"/><stop offset=".45" stop-color="#6d2145"/><stop offset="1" stop-color="#2b0d22"/></linearGradient>
+      <radialGradient id="glow"><stop stop-color="#ffd59a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb37a" stop-opacity="0"/></radialGradient>
+    </defs>
+    <g id="hill"><path d="M0 122C90 92 160 60 250 84S390 116 480 122ZM700 122C800 112 860 58 960 50S1120 84 1200 74V122Z" fill="#b34a62"/>
+    <path d="M0 122V98C70 88 130 100 200 112L300 122ZM850 122C930 104 1010 92 1080 98S1160 84 1200 94V122Z" fill="#7d2a4b"/></g>
+    <use href="#hill" transform="scale(-1 1)"/><use href="#hill" transform="translate(2400) scale(-1 1)"/>
+    <path d="M-2400 120H3600V400H-2400Z" fill="url(#sea)"/>
+    <g stroke="#ffc3a6" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M510 134H690M545 148H640M480 164H560M610 168H742M400 188H452M770 196H830M250 160H330M900 154H1000M120 206H200M1010 220H1100"/></g>
+    <!-- 栈桥 -->
+    <path d="M330 274H870L1010 400H190Z" fill="#3b1329"/>
+    <path d="M330 274H870L878 283H322Z" fill="#a34a58"/>
+    <path d="M296 306H904M262 338H938M224 372H976" stroke="#220917" stroke-width="4"/>
+    <path d="M352 226h16v62h-16zM832 226h16v62h-16z" fill="#2a0c1e"/><path d="M352 226h5v62h-5zM832 226h5v62h-5z" fill="#c25d66"/>
+    <!-- 灯 -->
+    <circle id="lampglow" cx="742" cy="258" r="88" fill="url(#glow)"/>
+    <path d="M730 232Q742 212 754 232" fill="none" stroke="#2a0c1e" stroke-width="4"/>
+    <rect x="725" y="232" width="34" height="46" rx="6" fill="#ffdca6"/><path d="M722 230h40v8h-40zM722 273h40v9h-40zM740 238h4v35h-4z" fill="#2a0c1e"/>
+    <!-- 两个人 -->
+    <ellipse cx="600" cy="290" rx="116" ry="10" fill="#1d0714"/>
+    <g id="pair">
+    <path d="M508 290C500 228 516 184 556 180C594 182 606 226 602 290Z" fill="#4b2140"/>
+    <path d="M598 290C594 238 606 200 640 196C676 200 690 238 686 290Z" fill="#7b2c49"/>
+    <path d="M686 290C690 238 676 200 640 196C666 210 676 244 674 290Z" fill="#e78478"/>
+    <g id="him"><circle cx="566" cy="146" r="29" fill="#1e0815"/>
+    <path d="M536 150C532 118 552 108 572 112C592 114 600 130 595 150C586 138 556 134 536 150Z" fill="#2c0e20"/></g>
+    <g id="her">
+    <path d="M606 172C602 138 616 124 634 124C658 124 668 144 666 170C666 200 674 222 662 240C644 250 622 248 610 238C602 218 608 196 606 172Z" fill="#32101f"/>
+    <path d="M650 129C666 140 667 156 666 170C666 200 674 222 662 240C660 214 654 200 655 172C656 152 655 140 650 129Z" fill="#a34a58"/></g>
+    <path id="arm" d="M532 226Q572 278 660 256" fill="none" stroke="#613056" stroke-width="21" stroke-linecap="round"/><circle id="hand" cx="667" cy="254" r="9" fill="#f2b79c"/>
+    <path d="M530 178C556 192 582 186 604 190C626 196 650 198 668 188L670 204C648 214 624 212 602 206C578 202 552 208 526 194Z" fill="#ff5f57"/>
+    <g id="tail"><path d="M538 196L556 201L550 254L530 250Z" fill="#e0443f"/><path d="M531 242l20 4-1 8-20-4z" fill="#ffd9c2"/></g>
+    </g>
+    <g id="hearts" fill="#ff8f9c"></g>
+  </svg>
+  <section class="words" id="before">
+    <h1>靖尹，我陪你等新年</h1>
+    <div id="count"><p>离 2027 年还有</p>
+      <div id="clock" role="timer"><div><b id="h"></b><small>时</small></div><u>:</u><div><b id="m"></b><small>分</small></div><u>:</u><div><b id="s"></b><small>秒</small></div></div></div>
+    <div id="last" hidden></div>
+  </section>
+  <div aria-live="polite"><section class="words" id="after" hidden>
+    <!-- 零点出现的祝福，可以改成你自己的话 -->
+    <h1>靖尹，新年快乐</h1>
+    <p>愿你的 2027 一切顺利，开开心心。</p>
+    <p>难过的时候有我，开心的时候也有我。</p>
+    <p>烟花会散，我不会走。</p>
+    <p>往后每一次倒数，都想牵着你的手。</p>
+    <p>愿年年跨年，我们都在彼此身边。</p>
+    <p class="sign">—— 锦斌</p>
+  </section></div>
+  <nav><button id="act">放一盏天灯</button><button id="snd" aria-pressed="false">打开音乐</button></nav>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), sky=$('sky'), cv=$('cv'), c=cv.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const R=(a,b)=>a+Math.random()*(b-a), pick=a=>a[Math.random()*a.length|0];
+const COL=['#fff1d8','#ffcf70','#ff8f7d','#ff6f9c','#9ff0dc'];
+const WISH=['平安','健康','开心','好梦','顺利','自由','大笑','有你'];
+const YEAR='2027';
+// 按打开网页的设备当地时间倒数；网址加 #preview 可在 12 秒后预览零点
+$('hearts').innerHTML=[[500,150,-46,0],[704,160,44,1.2],[482,190,-70,2.4],[722,196,66,3.6]].map(([x,y,dx,d])=>`<g transform="translate(${x} ${y})"><path class="heart" style="--x:${dx}px;animation-delay:${d+3.5}s" d="M0 12C-22-4-12-18 0-8C12-18 22-4 0 12Z"/></g>`).join('');
+let target=0, done=false, W=0, H=0, stars=[], lamps=[], rockets=[], bits=[], word=null, next=0, wish=0, prev=0;
+
+function size(){
+  const d=Math.min(devicePixelRatio||1,2); W=sky.clientWidth; H=sky.clientHeight;
+  cv.width=W*d; cv.height=H*d; c.setTransform(d,0,0,d,0,0);
+  stars=Array.from({length:Math.min(150,W*H/6500|0)},()=>({x:R(0,W),y:R(0,H*.5),r:R(.5,1.5),p:R(0,6)}));
+  if(word) word=null,next=0;
+  if(calm) requestAnimationFrame(frame);
+}
+function lamp(x,y,s=R(.8,1.2)){
+  lamps.push({x,y,s,p:R(0,6),v:R(20,32),t:WISH[wish++%WISH.length]}); if(lamps.length>26)lamps.shift();
+}
+function drawLamp(l,t){
+  const x=l.x+Math.sin(t/1700+l.p)*12, w=19*l.s, h=25*l.s;
+  c.save(); c.translate(x,l.y); c.rotate(Math.sin(t/1500+l.p)*.05); c.globalAlpha=Math.min(1,Math.max(0,l.y/(H*.12)));
+  let g=c.createRadialGradient(0,6,0,0,6,w*3.2); g.addColorStop(0,'#ffb06a66'); g.addColorStop(1,'#ffb06a00'); c.fillStyle=g; c.fillRect(-w*3.2,-w*3.2,w*6.4,w*6.4);
+  g=c.createLinearGradient(0,-h,0,h); g.addColorStop(0,'#f0705c'); g.addColorStop(1,'#ffe0a0'); c.fillStyle=g;
+  c.beginPath(); c.moveTo(-w*.72,h); c.bezierCurveTo(-w*1.25,0,-w*1.15,-h,0,-h); c.bezierCurveTo(w*1.15,-h,w*1.25,0,w*.72,h); c.closePath(); c.fill();
+  c.fillStyle='#8a2c3c'; c.fillRect(-w*.72,h-2,w*1.44,3);
+  c.fillStyle='#5a1428'; c.font=`700 ${15*l.s}px "Noto Serif SC",serif`; c.textAlign='center'; c.textBaseline='middle'; c.fillText(l.t[0],0,-7*l.s); c.fillText(l.t[1],0,10*l.s);
+  c.restore();
+}
+function burst(x,y){
+  const a=pick(COL), b=pick(COL), n=W<600?60:95, v=R(120,210)*Math.min(1,W/700+.35);
+  for(let i=0;i<n;i++){const q=i/n*6.283+R(-.05,.05), k=v*(i%3?1:.55)*R(.9,1.08); bits.push({x,y,vx:Math.cos(q)*k,vy:Math.sin(q)*k,life:R(1.2,2),age:0,col:i%3?a:b});}
+  if(bits.length>1300)bits.splice(0,bits.length-1300);
+}
+// 把文字变成一颗颗烟花的落点
+function spell(text){
+  const o=document.createElement('canvas'), x=o.getContext('2d',{willReadFrequently:true}), size=Math.min(H*.27,W*.86/2.4);
+  o.width=W; o.height=Math.ceil(size*1.3); x.font=`700 ${size}px "Noto Serif SC","Songti SC",SimSun,serif`; x.textAlign='center'; x.textBaseline='middle'; x.fillText(text,W/2,size*.65);
+  const d=x.getImageData(0,0,o.width,o.height).data, step=Math.max(3,size/44), pts=[];
+  for(let j=0;j<o.height;j+=step)for(let i=0;i<o.width;i+=step)if(d[((j|0)*o.width+(i|0))*4+3]>120)pts.push({x:i,y:j+H*.06,p:R(0,6),col:Math.random()<.75?'#fff1d8':pick(COL)});
+  return {pts,cx:W/2,cy:H*.06+size*.65,age:0,r:Math.max(1.1,step*.36)};
+}
+function drawWord(w,t){
+  const out=Math.max(0,w.age-6.5), k=1-Math.pow(1-Math.min(1,w.age/1.1),4);
+  for(const p of w.pts){
+    c.globalAlpha=Math.max(0,1-out/1.6)*(.72+.28*Math.sin(t/160+p.p)); c.fillStyle=p.col;
+    c.beginPath(); c.arc(w.cx+(p.x-w.cx)*k+Math.sin(p.p*9)*out*14, w.cy+(p.y-w.cy)*k+out*out*30, w.r, 0, 6.283); c.fill();
+  }
+  c.globalAlpha=1; return out<1.6;
+}
+function frame(t){
+  const dt=Math.min(.05,(t-prev)/1000||0); prev=t; c.clearRect(0,0,W,H);
+  c.fillStyle='#ffe9d6'; for(const s of stars){c.globalAlpha=.35+.35*Math.sin(t/900+s.p); c.beginPath(); c.arc(s.x,s.y,s.r,0,6.283); c.fill();} c.globalAlpha=1;
+  for(const l of lamps){ if(!calm)l.y-=l.v*dt; drawLamp(l,t); } lamps=lamps.filter(l=>l.y>-50);
+  if(done){
+    if(calm){ word=word||spell(YEAR); word.age=3; drawWord(word,0); return; }
+    if(!word&&t>next) word=spell(YEAR);
+    if(word){ word.age+=dt; if(!drawWord(word,t)){word=null; next=t+900;} }
+    if(Math.random()<dt*1.5) rockets.push({x:R(W*.06,W*.94),y:H*.7,to:R(H*.08,H*.4)});
+  }
+  c.lineCap='round'; c.lineWidth=2;
+  rockets=rockets.filter(r=>{ r.y-=H*.75*dt; c.strokeStyle='#ffdca6'; c.beginPath(); c.moveTo(r.x,r.y); c.lineTo(r.x,r.y+16); c.stroke(); if(r.y<=r.to){burst(r.x,r.y);return false} return true; });
+  bits=bits.filter(b=>{ b.age+=dt; const f=Math.pow(.32,dt); b.vx*=f; b.vy=b.vy*f+58*dt; b.x+=b.vx*dt; b.y+=b.vy*dt;
+    c.globalAlpha=Math.max(0,1-b.age/b.life); c.strokeStyle=b.col; c.beginPath(); c.moveTo(b.x,b.y); c.lineTo(b.x-b.vx*.05,b.y-b.vy*.05); c.stroke(); return b.age<b.life; });
+  c.globalAlpha=1;
+  if(!calm) requestAnimationFrame(frame);
+}
+function tick(){
+  const left=Math.ceil((target-Date.now())/1000), end=left<=0;
+  if(end!==done){
+    done=end; sky.classList.toggle('done',end); $('before').hidden=end; $('after').hidden=!end; $('act').textContent=end?'再放一束烟花':'放一盏天灯'; word=null; next=0;
+    if(end&&!calm) for(let i=0;i<5;i++) rockets.push({x:W*(.1+.2*i),y:H*(.7+.05*(i%2)),to:H*R(.12,.34)});
+    if(calm) requestAnimationFrame(frame);
+  }
+  if(end) return;
+  $('count').hidden=left<=10; $('last').hidden=left>10; $('last').textContent=left;
+  [['h',left/3600|0],['m',(left/60|0)%60],['s',left%60]].forEach(([id,v])=>{const s=String(v).padStart(2,'0'); if($(id).dataset.v!==s){$(id).dataset.v=s; $(id).innerHTML=[...s].map(d=>`<i>${d}</i>`).join('');}});
+}
+function start(){ target=location.hash==='#preview'?Date.now()+12000:new Date(2027,0,1).getTime(); tick(); }
+function act(x,y){ if(!done)lamp(x,y); else if(!calm)burst(x,y); if(calm)requestAnimationFrame(frame); }
+sky.addEventListener('pointerdown',e=>{ if(e.target.closest('button'))return; const b=sky.getBoundingClientRect(); act(e.clientX-b.left,e.clientY-b.top); });
+$('act').addEventListener('click',()=>act(R(W*.12,W*.88),done?R(H*.1,H*.38):H*.68));
+
+// 八音盒版《友谊地久天长》，由浏览器现场合成
+const N={C:261.63,D:293.66,F:349.23,G:392,A:440,c:523.25,d:587.33};
+const TUNE='C1 F1.5 F.5 F1 A1 G1.5 F.5 G1 A1 F1.5 F.5 A1 c1 d3 d1 c1.5 A.5 A1 F1 G1.5 F.5 G1 A1 F1.5 D.5 D1 C1 F3'.split(' ').map(n=>[N[n[0]],+n.slice(1)]);
+let ac=null, on=false, note=0, at=0;
+function play(){
+  if(!on)return;
+  while(at<ac.currentTime+1.5){
+    const [f,b]=TUNE[note++%TUNE.length];
+    for(const [m,v] of [[2,.13],[4,.04],[1,.05]]){const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=f*m; g.gain.setValueAtTime(0,at); g.gain.linearRampToValueAtTime(v,at+.01); g.gain.exponentialRampToValueAtTime(.0001,at+2); o.connect(g).connect(ac.destination); o.start(at); o.stop(at+2.1);}
+    at+=b*.62+(note%TUNE.length?0:1.6);
+  }
+}
+setInterval(play,400);
+$('snd').addEventListener('click',async()=>{
+  try{ ac=ac||new AudioContext(); if(on){await ac.suspend();on=false}else{await ac.resume();on=true;at=Math.max(at,ac.currentTime+.1);play()} }catch(e){on=false}
+  $('snd').textContent=on?'关闭音乐':'打开音乐'; $('snd').setAttribute('aria-pressed',on);
+});
+addEventListener('hashchange',start);
+const ro=new ResizeObserver(size); ro.observe(sky);
+size(); start();
+if(!done) [[.13,.56],[.86,.5],[.3,.66],[.72,.68]].forEach(([x,y],i)=>lamp(W*x,H*y,.8+i*.1));
+setInterval(tick,100); requestAnimationFrame(frame);
+document.fonts?.load('700 100px "Noto Serif SC"',YEAR+WISH.join('')).then(()=>{ if(word)word=null,next=0; if(calm)requestAnimationFrame(frame); }).catch(()=>{});
+}
+</script>
+</body>
+</html>
